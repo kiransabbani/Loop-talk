@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import api, { errorMessage } from '../services/api.js';
 
@@ -48,24 +48,12 @@ export default function AuthPage({ mode }) {
 
   return (
     <main className="auth-page">
-      <section className="auth-story">
-        <div className="story-orb orb-one" /><div className="story-orb orb-two" />
-        <Link className="brand brand-light" to="/login"><span className="brand-mark">l</span> loop<span>talk</span></Link>
-        <div className="story-content">
-          <span className="eyebrow"><Sparkles size={15} /> A little closer, wherever you are</span>
-          <h1>Good conversations<br />make everything<br /><em>feel closer.</em></h1>
-          <p>A calm place for the people who make your day. Pick up right where you left off.</p>
-          <div className="story-note"><MessageCircle size={17} /><span>Thoughtfully made for everyday moments.</span></div>
-        </div>
-        <div className="story-footer">A quieter corner of the internet.</div>
-      </section>
       <section className="auth-panel">
-        <div className="auth-mobile-brand"><span className="brand-mark">l</span> looptalk</div>
+        <Link className="auth-mobile-brand" to="/login"><span className="brand-mark">l</span> looptalk</Link>
         <div className="auth-form-wrap">
-          <div className="auth-icon"><LockKeyhole size={19} /></div>
-          <span className="eyebrow muted-eyebrow">{isRegister ? 'YOUR SPACE IS WAITING' : 'WELCOME BACK'}</span>
-          <h2>{isRegister ? 'Create your account' : 'Good to see you again'}</h2>
-          <p className="auth-subtitle">{isRegister ? 'A few details and you’re in.' : 'Sign in to catch up with your people.'}</p>
+          <span className="eyebrow muted-eyebrow">{isRegister ? 'CREATE YOUR ACCOUNT' : 'WELCOME TO LOOP TALK'}</span>
+          <h2>Connect with your friends</h2>
+          <p className="auth-subtitle">{isRegister ? 'Create an account and start chatting.' : 'Sign in and continue your conversations.'}</p>
           {error && <div className="form-error" role="alert">{error}</div>}
           <form onSubmit={submit} className="auth-form">
             {isRegister && <label>Your name<input name="username" value={form.username} onChange={update} autoComplete="name" placeholder="How people know you" minLength="2" maxLength="32" required /></label>}

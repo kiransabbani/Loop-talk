@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, CheckCheck, ChevronDown, FileText, ImagePlus, Info,
   LogOut, MessageCircle, Moon, MoreHorizontal, Paperclip, Plus, Search, Send, Settings,
@@ -84,6 +85,16 @@ function ProfileDialog({ user, onClose, onUpdated, toast }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState('');
+  useEffect(() => () => {
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
+  function chooseAvatar(event) {
+    const file = event.target.files?.[0] || null;
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    setAvatar(file);
+    setAvatarPreview(file ? URL.createObjectURL(file) : '');
+  }
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -113,7 +124,7 @@ function ProfileDialog({ user, onClose, onUpdated, toast }) {
   return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}>
     <form className="modal-card profile-modal" onSubmit={submit}>
       <div className="modal-heading"><div><span className="eyebrow muted-eyebrow">YOUR ACCOUNT</span><h3>Profile & settings</h3></div><button type="button" className="icon-button" onClick={onClose}><X size={18} /></button></div>
-      <label className="profile-avatar-picker"><Avatar user={{ ...user, profilePicture: avatar ? URL.createObjectURL(avatar) : user.profilePicture }} size="lg" /><span>Change profile picture<small>JPG, PNG or GIF · up to 5 MB</small></span><input type="file" className="hidden" accept="image/png,image/jpeg,image/gif" onChange={event => setAvatar(event.target.files?.[0] || null)} /></label>
+      <label className="profile-avatar-picker"><Avatar user={user} size="lg" pictureUrl={avatarPreview} /><span>Change profile picture<small>JPG, PNG or GIF · up to 5 MB</small></span><input type="file" className="hidden" accept="image/png,image/jpeg,image/gif" onChange={chooseAvatar} /></label>
       <label className="field-label">Your name<input value={username} onChange={event => setUsername(event.target.value)} minLength="2" maxLength="32" required /></label>
       <label className="field-label">About you<input value={about} onChange={event => setAbout(event.target.value)} placeholder="A little something about you" maxLength="140" /></label>
       <div className="settings-divider"><span>CHANGE PASSWORD</span></div>
@@ -272,13 +283,16 @@ export default function ChatPage() {
   }, [dark]);
 
   const visibleConversations = useMemo(() => conversations.filter(conversation => {
-    if (!search.trim() || search.trim().length >= 2) return true;
-    const name = conversation.isGroup ? conversation.groupName : conversation.participants.find(person => person._id !== user._id)?.username;
-    return name?.toLowerCase().includes(search.toLowerCase());
+    const term = search.trim().toLowerCase();
+    if (!term) return true;
+    const name = conversation.isGroup
+      ? conversation.groupName
+      : conversation.participants.find(person => person._id !== user._id)?.username;
+    return name?.toLowerCase().includes(term);
   }), [conversations, search, user._id]);
 
   async function openConversation(conversation) {
-    if (conversation._id) {
+    if (conversation.participants) {
       setActiveId(conversation._id);
       setShowDetails(false);
       setMobileChat(true);
@@ -484,7 +498,7 @@ export default function ChatPage() {
             <div className="details-note"><Info size={14} /> Your conversations are private to their members.</div>
           </aside>}
         </div>
-      </> : <div className="welcome-state"><div className="welcome-illustration"><div className="welcome-circle"><MessageCircle size={34} /></div><span className="welcome-spark spark-a">✳</span><span className="welcome-spark spark-b">✳</span><div className="welcome-mini-card"><span className="mini-dot" /><span className="mini-line" /></div></div><span className="eyebrow muted-eyebrow">A SPACE FOR YOUR PEOPLE</span><h2>Make room for<br /><em>good conversation.</em></h2><p>Pick a conversation to jump back in, or find someone new to say hello to.</p><button className="text-action" onClick={() => document.querySelector('.sidebar-search input')?.focus()}>Find a person <ArrowUp size={15} /></button><div className="welcome-foot"><span className="presence-key" /> Private. Personal. Just yours.</div></div>}
+      </> : null}
     </section>
     <Toast toast={toastState} onClose={() => setToastState(null)} />
     {showGroup && <GroupDialog onClose={() => setShowGroup(false)} onCreate={createGroup} toast={toast} />}
