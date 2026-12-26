@@ -82,7 +82,9 @@ export async function getFile(req, res, next) {
     let allowed = file.owner.equals(req.user._id);
     if (!allowed) {
       const [avatar, shared] = await Promise.all([
-        User.exists({ _id: req.user._id, profilePicture: file._id }),
+        file.purpose === 'avatar'
+          ? User.exists({ profilePicture: file._id })
+          : Promise.resolve(null),
         Message.exists({ attachments: file._id, conversationId: { $in: await Conversation.find({ participants: req.user._id }).distinct('_id') } })
       ]);
       allowed = Boolean(avatar || shared);
