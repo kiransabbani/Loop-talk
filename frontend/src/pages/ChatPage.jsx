@@ -491,7 +491,7 @@ export default function ChatPage() {
               {active.participants.map(person => <div className="member-row" key={person._id}><Avatar user={person} size="xs" /><span>{person.username}{person._id === user._id && ' (you)'}{active.admins?.some(id => String(id?._id || id) === person._id) && <small> · admin</small>}</span>{isAdmin && person._id !== user._id && <button className="icon-button member-remove" title={`Remove ${person.username}`} onClick={() => updateGroupMember(person._id, 'remove')}><X size={14} /></button>}</div>)}
               {isAdmin && <div className="member-add"><div className="search-field"><Search size={14} /><input value={memberSearch} onChange={event => setMemberSearch(event.target.value)} placeholder="Add someone…" /></div>{memberResults.filter(person => !active.participants.some(member => member._id === person._id)).map(person => <button className="member-result" key={person._id} onClick={() => { updateGroupMember(person._id, 'add'); setMemberSearch(''); setMemberResults([]); }}><UserPlus size={15} />{person.username}<Plus size={14} /></button>)}</div>}
             </> : <>
-              <div className="details-about"><span>ABOUT</span><p>{otherUser?.about || 'A little mystery makes a good conversation.'}</p></div>
+              <div className="details-about"><span>ABOUT</span><p>{otherUser?.about || 'Not provided'}</p></div>
               <div className="details-about"><span>EMAIL</span><p>{otherUser?.email}</p></div>
               <div className="details-about"><span>LAST SEEN</span><p>{otherUser?.isOnline ? 'Online now' : otherUser?.lastSeen ? formatDay(otherUser.lastSeen) : 'Not available'}</p></div>
             </>}
