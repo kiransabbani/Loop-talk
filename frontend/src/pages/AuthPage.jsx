@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import api, { errorMessage } from '../services/api.js';
 
@@ -12,6 +12,7 @@ export default function AuthPage({ mode }) {
   const [avatar, setAvatar] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [showRegisterPrompt, setShowRegisterPrompt] = useState(false);
   const [busy, setBusy] = useState(false);
 
   function update(event) {
@@ -21,6 +22,7 @@ export default function AuthPage({ mode }) {
   async function submit(event) {
     event.preventDefault();
     setError('');
+    setShowRegisterPrompt(false);
     if (isRegister && form.password !== form.confirmPassword) {
       setError('Your passwords do not match.');
       return;
@@ -40,7 +42,11 @@ export default function AuthPage({ mode }) {
       }
       navigate('/', { replace: true });
     } catch (requestError) {
-      setError(errorMessage(requestError));
+      if (!isRegister && requestError.response?.data?.code === 'ACCOUNT_NOT_FOUND') {
+        setShowRegisterPrompt(true);
+      } else {
+        setError(errorMessage(requestError));
+      }
     } finally {
       setBusy(false);
     }
@@ -74,6 +80,16 @@ export default function AuthPage({ mode }) {
           <div className="auth-privacy"><LockKeyhole size={13} /> Your conversations stay yours.</div>
         </div>
       </section>
+      {showRegisterPrompt && <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && setShowRegisterPrompt(false)}>
+        <section className="modal-card auth-register-prompt" role="alertdialog" aria-modal="true" aria-labelledby="register-prompt-title" aria-describedby="register-prompt-description" onClick={() => setShowRegisterPrompt(false)}>
+          <div className="modal-heading">
+            <div><span className="eyebrow muted-eyebrow">ACCOUNT NOT FOUND</span><h3 id="register-prompt-title">Please register first</h3></div>
+            <button type="button" className="icon-button" onClick={() => setShowRegisterPrompt(false)} aria-label="Close"><X size={18} /></button>
+          </div>
+          <p id="register-prompt-description">There’s no account with that email address yet.</p>
+          <Link className="primary-button modal-submit" to="/register">Create account <ArrowRight size={16} /></Link>
+        </section>
+      </div>}
     </main>
   );
 }

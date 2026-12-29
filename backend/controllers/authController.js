@@ -49,7 +49,10 @@ export async function login(req, res, next) {
       return res.status(400).json({ message: 'Email and password are required.' });
     }
     const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    if (!user) {
+      return res.status(401).json({ code: 'ACCOUNT_NOT_FOUND', message: 'Please register first.' });
+    }
+    if (!(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: 'The email or password is incorrect.' });
     }
     issueSession(user, res);
