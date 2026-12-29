@@ -151,12 +151,12 @@ export default function ChatPage() {
   const [typingUser, setTypingUser] = useState(null);
   const [dark, setDark] = useState(() => localStorage.getItem('loop-theme') === 'dark');
   const [draft, setDraft] = useState('');
+  const [selectedAttachment, setSelectedAttachment] = useState(null);
   const [sending, setSending] = useState(false);
   const [mobileChat, setMobileChat] = useState(false);
   const messagePane = useRef(null);
   const olderAnchor = useRef(false);
   const typingTimer = useRef(null);
-  const selectedFile = useRef(null);
   const active = conversations.find(item => item._id === activeId) || null;
   const otherUser = active && !active.isGroup ? active.participants.find(person => person._id !== user._id) : null;
   const conversationTitle = active?.isGroup ? active.groupName : otherUser?.username;
@@ -328,13 +328,13 @@ export default function ChatPage() {
 
   async function sendMessage(event) {
     event?.preventDefault();
-    if (sending || (!draft.trim() && !selectedFile.current)) return;
+    if (sending || (!draft.trim() && !selectedAttachment)) return;
     setSending(true);
     try {
       let attachmentIds = [];
-      if (selectedFile.current) {
+      if (selectedAttachment) {
         const body = new FormData();
-        body.append('file', selectedFile.current);
+        body.append('file', selectedAttachment);
         const { data } = await api.post('/files', body);
         attachmentIds = [data.file.id];
       }
@@ -347,7 +347,7 @@ export default function ChatPage() {
       });
       setMessages(items => items.some(item => item._id === message._id) ? items : [...items, message]);
       setDraft('');
-      selectedFile.current = null;
+      setSelectedAttachment(null);
       const fileInput = document.getElementById('attachment-input');
       if (fileInput) fileInput.value = '';
       socket.emit('stop_typing', { conversationId: activeId });
@@ -471,13 +471,13 @@ export default function ChatPage() {
               {messages.length === 0 && <div className="no-messages"><span>👋</span><strong>Say hello</strong><p>Send the first message and get the conversation going.</p></div>}
             </div>
             <form className="composer" onSubmit={sendMessage}>
-              {selectedFile.current && <div className="attachment-chip"><Paperclip size={13} />{selectedFile.current.name}<button type="button" onClick={() => { selectedFile.current = null; document.getElementById('attachment-input').value = ''; }}> <X size={13} /></button></div>}
+              {selectedAttachment && <div className="attachment-chip"><Paperclip size={13} />{selectedAttachment.name}<button type="button" onClick={() => { setSelectedAttachment(null); document.getElementById('attachment-input').value = ''; }}> <X size={13} /></button></div>}
               <div className="composer-row">
-                <label className="icon-button composer-attach" title="Attach image or PDF"><Paperclip size={19} /><input id="attachment-input" type="file" className="hidden" accept="image/png,image/jpeg,image/gif,application/pdf" onChange={event => { selectedFile.current = event.target.files?.[0] || null; setDraft(value => `${value}`); }} /></label>
+                <label className="icon-button composer-attach" title="Attach image or PDF"><Paperclip size={19} /><input id="attachment-input" type="file" className="hidden" accept="image/png,image/jpeg,image/gif,application/pdf" onChange={event => setSelectedAttachment(event.target.files?.[0] || null)} /></label>
                 <button type="button" className="icon-button composer-emoji" title="Add a smile" onClick={() => announceTyping(`${draft}😊`)}><Smile size={19} /></button>
                 <input className="message-input" value={draft} onChange={event => announceTyping(event.target.value)} placeholder="Write something kind…" maxLength="4000" aria-label="Message" />
                 <span className="composer-divider" />
-                <button className="send-button" type="submit" disabled={sending || (!draft.trim() && !selectedFile.current)} aria-label="Send message">{sending ? <span className="button-spinner" /> : <Send size={17} />}</button>
+                <button className="send-button" type="submit" disabled={sending || (!draft.trim() && !selectedAttachment)} aria-label="Send message">{sending ? <span className="button-spinner" /> : <Send size={17} />}</button>
               </div>
               <div className="composer-caption">Press <kbd>Enter</kbd> to send <span>Messages are just between you.</span></div>
             </form>
