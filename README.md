@@ -68,3 +68,12 @@ The backend reads these variables from `backend/.env`:
 | `NODE_ENV` | Runtime environment | `development` |
 
 The health endpoint is available at `http://localhost:5000/api/health`.
+
+The frontend optionally reads these variables at build time:
+
+| Variable | Purpose | Example/default |
+| --- | --- | --- |
+| `VITE_API_URL` | Backend API base URL, including `/api` | `/api` |
+| `VITE_SOCKET_URL` | Backend origin for Socket.IO | Current origin |
+
+For a separate production frontend and backend, set `VITE_API_URL` to the backend URL ending in `/api` and `VITE_SOCKET_URL` to the backend origin. Set the backend's `CLIENT_URL` to the frontend origin. Since session cookies use `SameSite=Strict`, use frontend and backend custom domains on the same site for cross-origin production deployments.

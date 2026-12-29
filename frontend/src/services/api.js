@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: '/api', withCredentials: true });
+const apiBaseUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+const api = axios.create({ baseURL: apiBaseUrl, withCredentials: true });
 
 export function errorMessage(error) {
   return error.response?.data?.message || error.message || 'Something went wrong.';
@@ -8,7 +9,7 @@ export function errorMessage(error) {
 
 export function fileUrl(file) {
   const id = typeof file === 'string' ? file : file?._id || file?.id;
-  return id ? `/api/files/${id}` : '';
+  return id ? `${apiBaseUrl}/files/${encodeURIComponent(id)}` : '';
 }
 
 export default api;

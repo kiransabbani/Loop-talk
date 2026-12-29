@@ -48,7 +48,8 @@ if (process.env.NODE_ENV === 'production') {
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
   if (error.name === 'MulterError') return res.status(400).json({ message: error.code === 'LIMIT_FILE_SIZE' ? 'File is too large.' : 'Upload could not be processed.' });
-  const status = Number.isInteger(error.status) ? error.status : 500;
+  const invalidMongoInput = error instanceof mongoose.Error.CastError || error instanceof mongoose.Error.ValidationError;
+  const status = Number.isInteger(error.status) ? error.status : invalidMongoInput ? 400 : 500;
   if (status >= 500) console.error(error);
   res.status(status).json({ message: status >= 500 ? 'Something went wrong. Please try again.' : error.message });
 });
