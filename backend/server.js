@@ -16,12 +16,15 @@ import fileRoutes from './routes/fileRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import { configureSocket } from './socket/index.js';
+import { isTrustedOrigin } from './utils/trustedOrigin.js';
 
 const app = express();
 const server = http.createServer(app);
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map(origin => origin.trim());
+const isAllowedOrigin = origin => isTrustedOrigin(origin, allowedOrigins);
 const io = new Server(server, {
   cors: { origin: allowedOrigins, credentials: true },
+  allowRequest: (request, callback) => callback(null, isAllowedOrigin(request.headers.origin)),
   maxHttpBufferSize: 1e6
 });
 
@@ -29,6 +32,12 @@ app.set('io', io);
 app.disable('x-powered-by');
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: allowedOrigins, credentials: true }));
+app.use('/api', (req, res, next) => {
+  if (!isAllowedOrigin(req.get('origin'))) {
+    return res.status(403).json({ message: 'Request origin is not allowed.' });
+  }
+  next();
+});
 app.use(express.json({ limit: '64kb' }));
 app.use(cookieParser());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: 'draft-7', legacyHeaders: false }));
