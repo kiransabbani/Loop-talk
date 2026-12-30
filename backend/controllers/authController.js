@@ -62,5 +62,19 @@ export function logout(req, res) {
 }
 
 export async function me(req, res) {
-  res.json({ user: await User.findById(req.user.id).populate('profilePicture', '_id') });
+  const token = req.cookies?.session;
+  if (!token) return res.json({ user: null });
+
+  let payload;
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.json({ user: null });
+    }
+    throw error;
+  }
+
+  const user = await User.findById(payload.sub).populate('profilePicture', '_id');
+  res.json({ user });
 }

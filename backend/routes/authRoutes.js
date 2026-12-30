@@ -10,6 +10,6 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHea
 router.post('/register', authLimiter, asyncHandler(register));
 router.post('/login', authLimiter, asyncHandler(login));
 router.post('/logout', authenticate, logout);
-router.get('/me', authenticate, asyncHandler(me));
+router.get('/me', asyncHandler(me));
 
 export default router;
