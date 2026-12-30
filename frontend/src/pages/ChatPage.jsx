@@ -479,7 +479,6 @@ export default function ChatPage() {
                 <span className="composer-divider" />
                 <button className="send-button" type="submit" disabled={sending || (!draft.trim() && !selectedAttachment)} aria-label="Send message">{sending ? <span className="button-spinner" /> : <Send size={17} />}</button>
               </div>
-              <div className="composer-caption">Press <kbd>Enter</kbd> to send <span>Messages are just between you.</span></div>
             </form>
           </div>
           {showDetails && <aside className="details-panel">
