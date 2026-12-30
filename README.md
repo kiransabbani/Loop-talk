@@ -73,7 +73,11 @@ The frontend optionally reads these variables at build time:
 
 | Variable | Purpose | Example/default |
 | --- | --- | --- |
-| `VITE_API_URL` | Backend API base URL, including `/api` | `/api` |
-| `VITE_SOCKET_URL` | Backend origin for Socket.IO | Current origin |
+| `VITE_API_URL` | Backend API base URL, including `/api` | `/api` locally; the deployed Loop Talk backend in production |
+| `VITE_SOCKET_URL` | Backend origin for Socket.IO | API origin |
 
-For a separate production frontend and backend, set `VITE_API_URL` to the backend URL ending in `/api` and `VITE_SOCKET_URL` to the backend origin. Set the backend's `CLIENT_URL` to the frontend origin. Since session cookies use `SameSite=Strict`, use frontend and backend custom domains on the same site for cross-origin production deployments.
+For the current Render deployment, the frontend uses `https://loop-talk-1.onrender.com/api` for API requests and the same backend origin for Socket.IO by default. In the frontend Render service's environment settings, set `VITE_API_URL` to `https://loop-talk-1.onrender.com/api` and `VITE_SOCKET_URL` to `https://loop-talk-1.onrender.com` if you prefer explicit configuration, then trigger a new frontend deploy because Vite reads these values at build time. Set the backend Render service's `CLIENT_URL` to `https://loop-talk-mbdo.onrender.com`.
+
+After deploying, verify `https://loop-talk-1.onrender.com/api/health` returns `{"status":"ok","database":"connected"}`. If it returns an error or stays unavailable, check the backend Render service's deploy/runtime logs and its `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` settings.
+
+Since session cookies use `SameSite=Strict`, use frontend and backend custom domains on the same site for cross-origin production deployments if the browser does not retain the session cookie.

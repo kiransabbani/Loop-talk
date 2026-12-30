@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+const defaultApiBaseUrl = import.meta.env.PROD
+  ? 'https://loop-talk-1.onrender.com/api'
+  : '/api';
+const apiBaseUrl = (import.meta.env.VITE_API_URL || defaultApiBaseUrl).replace(/\/+$/, '');
+export const apiOrigin = new URL(apiBaseUrl, window.location.origin).origin;
 const api = axios.create({ baseURL: apiBaseUrl, withCredentials: true });
 
 export function errorMessage(error) {
