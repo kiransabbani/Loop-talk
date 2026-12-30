@@ -2,6 +2,11 @@
 
 Loop Talk is a real-time chat application with a React frontend and an Express, MongoDB, and Socket.IO backend.
 
+## Live deployment
+
+- Frontend: [loop-talk-iota.vercel.app](https://loop-talk-iota.vercel.app)
+- Backend health: [loop-talk-1.onrender.com/api/health](https://loop-talk-1.onrender.com/api/health)
+
 ## Features
 
 - User registration and login
@@ -76,10 +81,15 @@ The frontend optionally reads these variables at build time:
 | `VITE_API_URL` | Backend API base URL, including `/api` | `/api` locally; the deployed Loop Talk backend in production |
 | `VITE_SOCKET_URL` | Backend origin for Socket.IO | API origin |
 
-For the current Render deployment, the frontend uses `https://loop-talk-1.onrender.com/api` for API requests and the same backend origin for Socket.IO by default. In the frontend Render service's environment settings, set `VITE_API_URL` to `https://loop-talk-1.onrender.com/api` and `VITE_SOCKET_URL` to `https://loop-talk-1.onrender.com` if you prefer explicit configuration, then trigger a new frontend deploy because Vite reads these values at build time. Set the backend Render service's `CLIENT_URL` to `https://loop-talk-mbdo.onrender.com`.
+The frontend is deployed to Vercel with the `frontend` directory as the project root, `npm run build` as the build command, and `dist` as the output directory. Set these Vercel environment variables and redeploy after changing them, because Vite reads them at build time:
+
+- `VITE_API_URL=https://loop-talk-1.onrender.com/api`
+- `VITE_SOCKET_URL=https://loop-talk-1.onrender.com`
+
+Set the Render backend's `CLIENT_URL` to `https://loop-talk-iota.vercel.app` and redeploy the backend after changing it.
 
 On Render, the backend trusts one proxy hop so Express rate limiting can use Render's forwarded client IP without trusting arbitrary forwarded headers.
 
 After deploying, verify `https://loop-talk-1.onrender.com/api/health` returns `{"status":"ok","database":"connected"}`. If it returns an error or stays unavailable, check the backend Render service's deploy/runtime logs and its `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` settings.
 
-Production session cookies use `SameSite=None; Secure; Partitioned` so browsers that block ordinary third-party cookies can keep the session between the separate Render services. API requests and Socket.IO handshakes with an `Origin` header are restricted to the backend's configured `CLIENT_URL`. If a browser does not support partitioned cookies, use frontend and backend custom domains on the same site.
+Production session cookies use `SameSite=None; Secure; Partitioned` so browsers that block ordinary third-party cookies can keep the session between the separate Vercel and Render services. API requests and Socket.IO handshakes with an `Origin` header are restricted to the backend's configured `CLIENT_URL`. If a browser does not support partitioned cookies, use frontend and backend custom domains on the same site.
