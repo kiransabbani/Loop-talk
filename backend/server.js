@@ -19,6 +19,7 @@ import { configureSocket } from './socket/index.js';
 import { isTrustedOrigin } from './utils/trustedOrigin.js';
 
 const app = express();
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 const server = http.createServer(app);
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map(origin => origin.trim());
 const isAllowedOrigin = origin => isTrustedOrigin(origin, allowedOrigins);

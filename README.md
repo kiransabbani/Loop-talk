@@ -78,6 +78,8 @@ The frontend optionally reads these variables at build time:
 
 For the current Render deployment, the frontend uses `https://loop-talk-1.onrender.com/api` for API requests and the same backend origin for Socket.IO by default. In the frontend Render service's environment settings, set `VITE_API_URL` to `https://loop-talk-1.onrender.com/api` and `VITE_SOCKET_URL` to `https://loop-talk-1.onrender.com` if you prefer explicit configuration, then trigger a new frontend deploy because Vite reads these values at build time. Set the backend Render service's `CLIENT_URL` to `https://loop-talk-mbdo.onrender.com`.
 
+On Render, the backend trusts one proxy hop so Express rate limiting can use Render's forwarded client IP without trusting arbitrary forwarded headers.
+
 After deploying, verify `https://loop-talk-1.onrender.com/api/health` returns `{"status":"ok","database":"connected"}`. If it returns an error or stays unavailable, check the backend Render service's deploy/runtime logs and its `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` settings.
 
 Production session cookies use `SameSite=None; Secure; Partitioned` so browsers that block ordinary third-party cookies can keep the session between the separate Render services. API requests and Socket.IO handshakes with an `Origin` header are restricted to the backend's configured `CLIENT_URL`. If a browser does not support partitioned cookies, use frontend and backend custom domains on the same site.
