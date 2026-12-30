@@ -1,21 +1,11 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-
-const cookieOptions = () => {
-  const isProduction = process.env.NODE_ENV === 'production';
-  return {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/'
-  };
-};
+import { sessionCookieOptions } from '../utils/sessionCookieOptions.js';
 
 function issueSession(user, res) {
   const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-  res.cookie('session', token, cookieOptions());
+  res.cookie('session', token, sessionCookieOptions());
 }
 
 export async function register(req, res, next) {
@@ -67,7 +57,7 @@ export async function login(req, res, next) {
 }
 
 export function logout(req, res) {
-  res.clearCookie('session', { ...cookieOptions(), maxAge: undefined });
+  res.clearCookie('session', { ...sessionCookieOptions(), maxAge: undefined });
   res.json({ message: 'You have been signed out.' });
 }
 

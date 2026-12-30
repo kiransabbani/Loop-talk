@@ -80,4 +80,4 @@ For the current Render deployment, the frontend uses `https://loop-talk-1.onrend
 
 After deploying, verify `https://loop-talk-1.onrender.com/api/health` returns `{"status":"ok","database":"connected"}`. If it returns an error or stays unavailable, check the backend Render service's deploy/runtime logs and its `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` settings.
 
-Production session cookies use `SameSite=None; Secure` so the separate Render frontend can send them to the backend. API requests and Socket.IO handshakes with an `Origin` header are restricted to the backend's configured `CLIENT_URL`. If a browser blocks third-party cookies, use frontend and backend custom domains on the same site.
+Production session cookies use `SameSite=None; Secure; Partitioned` so browsers that block ordinary third-party cookies can keep the session between the separate Render services. API requests and Socket.IO handshakes with an `Origin` header are restricted to the backend's configured `CLIENT_URL`. If a browser does not support partitioned cookies, use frontend and backend custom domains on the same site.
